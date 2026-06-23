@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema NF-e Unificado — Florio Alimentos</title>
+<style>
+  :root {
+    --bg:         #f4f6fa;
+    --surface:    #ffffff;
+    --surface2:   #f0f3f9;
+    --border:     #dde2ec;
+    --border-mid: #c5cdd8;
+    --text:       #1a2033;
+    --text-mid:   #4a5568;
+    --text-muted: #8492a6;
+    --accent:     #1d4ed8;
+    --accent-h:   #1e40af;
+    --green:      #16a34a;
+    --green-h:    #15803d;
+    --orange:     #d97706;
+    --orange-h:   #b45309;
+    --purple:     #7c3aed;
+    --purple-h:   #6d28d9;
+    --red:        #dc2626;
+    --shadow-s:   0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
+    --shadow-m:   0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.05);
+    --radius:     10px;
+    --radius-sm:  6px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  .app-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-s);
+    flex-shrink: 0;
+  }
+  .app-header .logo-icon { font-size: 22px; }
+  .app-header h1 { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -.3px; }
+  .app-header .subtitle { font-size: 12px; color: var(--text-muted); margin-left: 4px; }
+  .header-brand {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+
+  /* ── Tabs ── */
+  .tabs-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 24px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .tab-btn {
+    padding: 12px 20px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab-btn:hover { color: var(--accent); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-num {
+    width: 20px; height: 20px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tab-btn:not(.active) .tab-num { background: var(--border-mid); color: var(--text-muted); }
+
+  /* ── Tab content ── */
+  .tab-content { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+  .tab-content.active { display: flex; }
+
+  /* ── Toolbar strips ── */
+  .toolbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .toolbar-label {
+    font-size: 12px; font-weight: 700; color: var(--text-mid);
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .sep { width: 1px; height: 24px; background: var(--border); margin: 0 4px; }
+  .lbl-field { font-size: 12.5px; font-weight: 600; color: var(--text-mid); }
+  .inp-small {
+    width: 72px; padding: 5px 8px;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    font-size: 13px; color: var(--text);
+    background: var(--surface2);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .inp-small:focus { border-color: var(--accent); background: #fff; }
+  .cfop-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .ml-auto { margin-left: auto; }
+  .btn-row { display: flex; gap: 8px; align-items: center; }
+
+  /* ── Buttons ── */
+  .btn {
+    padding: 7px 14px;
+    border: none; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: filter .15s, transform .1s;
+    white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(.92); }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary  { background: var(--accent);  color: #fff; }
+  .btn-success  { background: var(--green);   color: #fff; }
+  .btn-orange   { background: var(--orange);  color: #fff; }
+  .btn-purple   { background: var(--purple);  color: #fff; }
+  .btn-red      { background: var(--red);     color: #fff; }
+  .btn-outline  {
+    background: transparent;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+  }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* ── Cards / panels ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-s);
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+
+  /* ── Etapa 1 layout ── */
+  .e1-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 20px;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .file-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .file-card {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .file-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .file-badge {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .file-badge.forn  { background: #eff6ff; }
+  .file-badge.florio{ background: #f0fdf4; }
+  .file-card-info h3 { font-size: 13px; font-weight: 700; color: var(--text); }
+  .file-card-info p  { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+  .file-name-label {
+    font-size: 12.5px; color: var(--text-mid);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    min-height: 32px;
+    display: flex; align-items: center;
+    gap: 6px;
+    word-break: break-all;
+  }
+  .file-name-label.loaded { color: var(--green); border-color: #bbf7d0; background: #f0fdf4; }
+  .file-name-label.error  { color: var(--red);   border-color: #fca5a5; background: #fef2f2; }
+
+  .mid-row {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+  .log-card { display: flex; flex-direction: column; overflow: hidden; }
+  .log-card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .log-box {
+    flex: 1;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text-mid);
+    padding: 12px 14px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    background: var(--surface2);
+  }
+  .log-box .log-ok   { color: var(--green); }
+  .log-box .log-info { color: var(--accent); }
+  .log-box .log-warn { color: var(--orange); }
+
+  .stats-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .stat-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .stat-item-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .stat-item-value { font-size: 18px; font-weight: 700; color: var(--text); margin-top: 4px; }
+
+  /* ── Etapa 2 layout ── */
+  .e2-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .e2-file-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .e2-file-info {
+    font-size: 13px; color: var(--text-mid);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    flex: 1;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .e2-file-info.loaded { color: var(--green); border-color: #bbf7d0; background: #f0fdf4; }
+
+  .table-edit-area {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+  .table-wrap {
+    flex: 1;
+    overflow: auto;
+    background: var(--surface2);
+  }
+  table.items-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  table.items-table th {
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 2;
+    padding: 9px 10px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--text-mid);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+  }
+  table.items-table th:nth-child(2) { text-align: left; }
+  table.items-table td {
+    padding: 7px 10px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  table.items-table td:nth-child(2) { text-align: left; max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+  table.items-table tr:hover td { background: #eff6ff; }
+  table.items-table tr.selected td { background: #dbeafe; color: var(--accent); font-weight: 600; }
+  table.items-table tr.row-nt td { color: var(--orange); background: #fffbeb; }
+  table.items-table tr.row-nt.selected td { background: #fef3c7; }
+  table.items-table tr.row-conv td { color: var(--green); background: #f0fdf4; }
+  table.items-table tr.row-conv.selected td { background: #dcfce7; }
+  .th-group {
+    background: var(--surface2) !important;
+    color: var(--text-muted) !important;
+    font-size: 10px !important;
+    padding: 4px 6px !important;
+    letter-spacing: .3px;
+  }
+
+  /* Edit panel */
+  .edit-panel {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .edit-panel-header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .edit-panel-header h3 { font-size: 13px; font-weight: 700; color: var(--text); }
+  .edit-panel-header p  { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+  .edit-fields { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .field-group { }
+  .field-label {
+    font-size: 11px; font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin-bottom: 3px;
+    display: block;
+  }
+  .field-input {
+    width: 100%;
+    padding: 6px 9px;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface2);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .field-input:focus { border-color: var(--accent); background: #fff; }
+  .field-input[readonly] {
+    background: var(--bg);
+    color: var(--text-muted);
+    cursor: default;
+  }
+  .field-section-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin: 8px 0 4px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .edit-panel-footer {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  /* ── Status bar ── */
+  .status-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 6px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .status-dot.ok  { background: var(--green); }
+  .status-dot.err { background: var(--red); }
+  .status-dot.warn { background: var(--orange); }
+  #statusText { font-size: 12.5px; color: var(--text-mid); }
+
+  /* File input hidden */
+  .hidden-file { display: none; }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed;
+    bottom: 48px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1a2033;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 999;
+    max-width: 480px;
+    text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.ok   { background: var(--green); }
+  #toast.err  { background: var(--red); }
+  #toast.warn { background: var(--orange); }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #a0aec0; }
+
+  /* ── Upload area visual ── */
+  .upload-zone {
+    border: 2px dashed var(--border-mid);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .upload-zone:hover { border-color: var(--accent); background: #eff6ff; color: var(--accent); }
+  .upload-zone.has-file { border-style: solid; border-color: var(--green); background: #f0fdf4; color: var(--green); }
+
+  /* Responsive min */
+  @media (max-width: 900px) {
+    .file-row  { grid-template-columns: 1fr; }
+    .mid-row   { grid-template-columns: 1fr; }
+    .stats-card { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="app-header">
+  <span class="logo-icon">🧾</span>
+  <h1>Sistema NF-e Unificado</h1>
+  <span class="subtitle">Cesta Básica</span>
+  <span class="header-brand">Florio Alimentos</span>
+</header>
+
+<!-- Tabs -->
+<nav class="tabs-bar">
+  <button class="tab-btn active" onclick="switchTab(1)">
+    <span class="tab-num">1</span>
+    Substituição de Itens
+  </button>
+  <button class="tab-btn" onclick="switchTab(2)">
+    <span class="tab-num">2</span>
+    Correção de Impostos
+  </button>
+</nav>
+
+<!-- ═══════════════════════ ETAPA 1 ═══════════════════════ -->
+<div class="tab-content active" id="tab1">
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <span class="toolbar-label">Alíquotas</span>
+    <span class="sep"></span>
+    <span class="lbl-field">PIS %</span>
+    <input class="inp-small" id="s1_pPIS" value="0,65" />
+    <span class="lbl-field">COFINS %</span>
+    <input class="inp-small" id="s1_pCOFINS" value="3,00" />
+    <span class="cfop-badge">CFOP 5910 (fixo)</span>
+    <span class="sep"></span>
+    <div class="btn-row ml-auto">
+      <button class="btn btn-primary"  onclick="s1_processar()">⚙ Processar</button>
+      <button class="btn btn-purple"   onclick="s1_enviarEtapa2()">➡ Enviar para Etapa 2</button>
+      <button class="btn btn-success"  onclick="s1_baixarXML()">⬇ Baixar XML</button>
+      <button class="btn btn-orange"   onclick="s1_baixarTXT()">📄 Exportar TXT SEFAZ</button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="e1-body">
+
+    <!-- File cards -->
+    <div class="file-row">
+
+      <!-- XML Fornecedor (esquerda) -->
+      <div class="card file-card">
+        <div class="file-card-header">
+          <div class="file-badge forn">🚚</div>
+          <div class="file-card-info">
+            <h3>XML do Fornecedor</h3>
+            <p>Dados reais dos produtos recebidos</p>
+          </div>
+        </div>
+        <div class="file-name-label" id="s1_lbl_forn">Nenhum arquivo selecionado</div>
+        <div class="upload-zone" id="zone_forn"
+             onclick="document.getElementById('inp_forn').click()"
+             ondragover="onDragOver(event)" ondrop="onDrop(event,'forn')">
+          📂 Clique para carregar ou arraste o arquivo XML
+        </div>
+        <input class="hidden-file" type="file" id="inp_forn" accept=".xml" onchange="s1_carregar('forn',this)">
+      </div>
+
+      <!-- XML Florio (direita) -->
+      <div class="card file-card">
+        <div class="file-card-header">
+          <div class="file-badge florio">📄</div>
+          <div class="file-card-info">
+            <h3>XML Florio</h3>
+            <p>Modelo base da empresa (estrutura fiscal)</p>
+          </div>
+        </div>
+        <div class="file-name-label" id="s1_lbl_base">Nenhum arquivo selecionado</div>
+        <div class="upload-zone" id="zone_base"
+             onclick="document.getElementById('inp_base').click()"
+             ondragover="onDragOver(event)" ondrop="onDrop(event,'base')">
+          📂 Clique para carregar ou arraste o arquivo XML
+        </div>
+        <input class="hidden-file" type="file" id="inp_base" accept=".xml" onchange="s1_carregar('base',this)">
+      </div>
+
+    </div>
+
+    <!-- Log + Stats -->
+    <div class="mid-row" style="flex:1; min-height:200px;">
+
+      <div class="card log-card">
+        <div class="log-card-header">
+          <span class="card-title">📋 Log de Processamento</span>
+        </div>
+        <div class="log-box" id="s1_log">Aguardando processamento…</div>
+      </div>
+
+      <div class="card stats-card">
+        <span class="card-title" style="margin-bottom:6px;">📊 Resumo</span>
+        <div class="stat-item">
+          <div class="stat-item-label">Itens Processados</div>
+          <div class="stat-item-value" id="stat_itens">—</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-item-label">CFOPs Alterados</div>
+          <div class="stat-item-value" id="stat_cfop">—</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-item-label">Nº NF Fornecedor</div>
+          <div class="stat-item-value" id="stat_nf">—</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-item-label">Data Emissão</div>
+          <div class="stat-item-value" id="stat_data" style="font-size:15px;">—</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ ETAPA 2 ═══════════════════════ -->
+<div class="tab-content" id="tab2">
+
+  <!-- File bar -->
+  <div class="e2-file-bar">
+    <div class="e2-file-info" id="e2_fileInfo">📂 Nenhum arquivo carregado</div>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('inp_e2').click()">📂 Abrir XML</button>
+    <button class="btn btn-success btn-sm" onclick="e2_baixarXML()">⬇ Baixar XML</button>
+    <button class="btn btn-orange btn-sm"  onclick="e2_baixarTXT()">📄 TXT SEFAZ</button>
+    <input class="hidden-file" type="file" id="inp_e2" accept=".xml" onchange="e2_abrir(this)">
+  </div>
+
+  <!-- Alíquotas globais -->
+  <div class="toolbar" style="border-top:1px solid var(--border);">
+    <span class="toolbar-label">Alíquotas Globais</span>
+    <span class="sep"></span>
+    <span class="lbl-field">PIS %</span>
+    <input class="inp-small" id="g_pPIS"    value="0,65" />
+    <span class="lbl-field">COFINS %</span>
+    <input class="inp-small" id="g_pCOFINS" value="3,00" />
+    <span class="lbl-field">IBS UF %</span>
+    <input class="inp-small" id="g_pIBSUF"  value="0,10" />
+    <span class="lbl-field">CBS %</span>
+    <input class="inp-small" id="g_pCBS"    value="0,90" />
+    <button class="btn btn-purple btn-sm" onclick="e2_aplicarTodos()">▶ Aplicar a Todos</button>
+    <button class="btn btn-primary btn-sm" onclick="e2_recalcularTotais()">🔄 Recalcular Totais</button>
+  </div>
+
+  <!-- Table + edit panel -->
+  <div class="table-edit-area">
+
+    <div class="table-wrap">
+      <table class="items-table" id="e2_table">
+        <thead>
+          <tr>
+            <th rowspan="2">#</th>
+            <th rowspan="2" style="text-align:left;">Produto</th>
+            <th rowspan="2">vProd R$</th>
+            <th colspan="3" class="th-group">PIS</th>
+            <th colspan="3" class="th-group">COFINS</th>
+            <th colspan="5" class="th-group">IBS / CBS</th>
+          </tr>
+          <tr>
+            <th>BC R$</th><th>%</th><th>Valor R$</th>
+            <th>BC R$</th><th>%</th><th>Valor R$</th>
+            <th>BC R$</th><th>% IBS UF</th><th>v IBS</th><th>% CBS</th><th>v CBS</th>
+          </tr>
+        </thead>
+        <tbody id="e2_tbody">
+          <tr><td colspan="15" style="text-align:center;padding:30px;color:var(--text-muted);">Carregue um XML para visualizar os itens</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Edit panel -->
+    <div class="edit-panel">
+      <div class="edit-panel-header">
+        <h3>✏ Editar Item</h3>
+        <p id="e2_edit_title">Selecione um item na tabela</p>
+      </div>
+      <div class="edit-fields">
+        <div class="field-group">
+          <label class="field-label">BC (vProd) R$</label>
+          <input class="field-input" id="ep_vProd" readonly>
+        </div>
+
+        <div class="field-section-title">PIS</div>
+        <div class="field-group">
+          <label class="field-label">% PIS</label>
+          <input class="field-input" id="ep_pPIS">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Valor PIS R$</label>
+          <input class="field-input" id="ep_vPIS" readonly>
+        </div>
+
+        <div class="field-section-title">COFINS</div>
+        <div class="field-group">
+          <label class="field-label">% COFINS</label>
+          <input class="field-input" id="ep_pCOFINS">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Valor COFINS R$</label>
+          <input class="field-input" id="ep_vCOFINS" readonly>
+        </div>
+
+        <div class="field-section-title">IBS / CBS</div>
+        <div class="field-group">
+          <label class="field-label">% IBS UF</label>
+          <input class="field-input" id="ep_pIBSUF">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Valor IBS R$</label>
+          <input class="field-input" id="ep_vIBS" readonly>
+        </div>
+        <div class="field-group">
+          <label class="field-label">% CBS</label>
+          <input class="field-input" id="ep_pCBS">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Valor CBS R$</label>
+          <input class="field-input" id="ep_vCBS" readonly>
+        </div>
+      </div>
+      <div class="edit-panel-footer">
+        <button class="btn btn-primary" onclick="e2_recalcularItem()" style="justify-content:center;">🔃 Recalcular Item</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Status bar -->
+<div class="status-bar">
+  <div class="status-dot" id="statusDot"></div>
+  <span id="statusText">Pronto.</span>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONSTANTES
+// ═══════════════════════════════════════════════════════════════
+const NS   = "http://www.portalfiscal.inf.br/nfe";
+const CFOP = "5910";
+
+// ═══════════════════════════════════════════════════════════════
+// UTILITÁRIOS
+// ═══════════════════════════════════════════════════════════════
+function arred(v, casas=2) {
+  const f = Math.pow(10, casas);
+  return Math.round(v * f) / f;
+}
+function fmt(v)  { return parseFloat(v).toFixed(2); }
+function fmt4(v) { return parseFloat(v).toFixed(4); }
+function fmtbr(v){ return fmt(v).replace(".", ","); }
+function fmtbr4(v){ return fmt4(v).replace(".", ","); }
+function fv(s, d=2) {
+  const n = parseFloat(String(s||"").replace(",","."));
+  return isNaN(n) ? "" : n.toFixed(d);
+}
+function parseFlt(s) {
+  return parseFloat(String(s||"0").replace(",",".")) || 0;
+}
+
+// XML helpers
+function tag(name) { return name; } // using localName approach below
+function getEl(parent, ...names) {
+  if (!parent) return null;
+  let cur = parent;
+  for (const n of names) {
+    const found = Array.from(cur.childNodes).find(c => c.localName === n);
+    if (!found) return null;
+    cur = found;
+  }
+  return cur;
+}
+function getElDeep(parent, name) {
+  if (!parent) return null;
+  const all = parent.getElementsByTagNameNS(NS, name);
+  if (all.length) return all[0];
+  const all2 = parent.getElementsByTagName(name);
+  return all2.length ? all2[0] : null;
+}
+function getText(parent, ...names) {
+  const e = getEl(parent, ...names);
+  return e ? (e.textContent || "") : "";
+}
+function getAttr(el, attr) {
+  return el ? (el.getAttribute(attr) || "") : "";
+}
+function setElText(parent, name, val) {
+  const e = getElDeep(parent, name);
+  if (e) e.textContent = val;
+}
+function getAllDets(root) {
+  const arr = [];
+  const ns  = root.getElementsByTagNameNS(NS, "det");
+  const nns = root.getElementsByTagName("det");
+  const src = ns.length ? ns : nns;
+  for (const d of src) arr.push(d);
+  return arr;
+}
+function getInfNFe(root) {
+  let r = root.getElementsByTagNameNS(NS,"infNFe")[0];
+  if (!r) r = root.getElementsByTagName("infNFe")[0];
+  return r || root;
+}
+
+// Serializar XML para string
+function xmlToString(root) {
+  const s = new XMLSerializer();
+  const str = s.serializeToString(root.ownerDocument ? root.ownerDocument : root);
+  // Garantir declaração UTF-8
+  if (!str.startsWith("<?xml")) {
+    return '<?xml version="1.0" encoding="UTF-8"?>' + str;
+  }
+  return str;
+}
+function xmlDocToString(doc) {
+  const s = new XMLSerializer();
+  let str = s.serializeToString(doc);
+  if (!str.startsWith("<?xml")) str = '<?xml version="1.0" encoding="UTF-8"?>' + str;
+  return str;
+}
+
+// Download helper
+function download(filename, content, mime="application/xml") {
+  const blob = new Blob([content], {type: mime+";charset=utf-8"});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Remover assinatura digital
+function removerAssinatura(root) {
+  const sigs = Array.from(root.getElementsByTagName("Signature"));
+  for (const s of sigs) s.parentNode.removeChild(s);
+}
+
+// Status bar
+function setStatus(msg, type="") {
+  document.getElementById("statusText").textContent = msg;
+  const dot = document.getElementById("statusDot");
+  dot.className = "status-dot" + (type ? " "+type : "");
+}
+
+// Toast
+let _toastTimer = null;
+function toast(msg, type="", dur=3500) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "show" + (type ? " "+type : "");
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => { t.className = ""; }, dur);
+}
+
+// Drag & drop
+function onDragOver(ev) { ev.preventDefault(); ev.dataTransfer.dropEffect = "copy"; }
+function onDrop(ev, qual) {
+  ev.preventDefault();
+  const f = ev.dataTransfer.files[0];
+  if (f) s1_carregarArquivo(qual, f);
+}
+
+// Tabs
+function switchTab(n) {
+  document.querySelectorAll(".tab-content").forEach((t,i) => {
+    t.classList.toggle("active", i+1===n);
+  });
+  document.querySelectorAll(".tab-btn").forEach((b,i) => {
+    b.classList.toggle("active", i+1===n);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ESTADO GLOBAL
+// ═══════════════════════════════════════════════════════════════
+let state = {
+  // Etapa 1
+  e1_rootForn: null,
+  e1_rootBase: null,
+  e1_docForn: null,
+  e1_docBase: null,
+  e1_rootRes:  null,
+  e1_docRes:   null,
+  e1_filenameForn: "",
+  e1_filenameBase: "",
+
+  // Etapa 2
+  e2_doc:  null,
+  e2_root: null,
+  e2_itens: [],
+  e2_idxSel: null,
+  e2_filename: "",
+};
+
+// ═══════════════════════════════════════════════════════════════
+// ETAPA 1 – CARREGAR XML
+// ═══════════════════════════════════════════════════════════════
+function s1_carregar(qual, input) {
+  const f = input.files[0];
+  if (!f) return;
+  s1_carregarArquivo(qual, f);
+  input.value = "";
+}
+
+function s1_carregarArquivo(qual, file) {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const parser = new DOMParser();
+      const doc    = parser.parseFromString(ev.target.result, "application/xml");
+      const err    = doc.querySelector("parsererror");
+      if (err) throw new Error("XML inválido: " + err.textContent.substring(0,80));
+
+      const root   = doc.documentElement;
+      const lbl    = document.getElementById(qual==="base" ? "s1_lbl_base" : "s1_lbl_forn");
+      const zone   = document.getElementById(qual==="base" ? "zone_base"   : "zone_forn");
+
+      if (qual === "base") {
+        state.e1_docBase  = doc; state.e1_rootBase = root;
+        state.e1_filenameBase = file.name;
+      } else {
+        state.e1_docForn  = doc; state.e1_rootForn = root;
+        state.e1_filenameForn = file.name;
+      }
+
+      lbl.textContent = "✔ " + file.name;
+      lbl.className   = "file-name-label loaded";
+      zone.className  = "upload-zone has-file";
+      zone.textContent = "✔ " + file.name;
+      setStatus("Arquivo carregado: " + file.name, "ok");
+      toast("Arquivo carregado: " + file.name, "ok");
+    } catch(e) {
+      toast("Erro ao carregar: " + e.message, "err");
+      setStatus("Erro: " + e.message, "err");
+    }
+  };
+  reader.readAsText(file, "UTF-8");
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ETAPA 1 – PROCESSAR
+// ═══════════════════════════════════════════════════════════════
+function s1_processar() {
+  if (!state.e1_rootBase || !state.e1_rootForn) {
+    toast("Carregue o XML Florio e o XML do Fornecedor antes de processar.", "warn"); return;
+  }
+  const pPIS    = parseFlt(document.getElementById("s1_pPIS").value);
+  const pCOFINS = parseFlt(document.getElementById("s1_pCOFINS").value);
+
+  try {
+    const {docRes, log, stats} = processar_substituicao(
+      state.e1_docBase, state.e1_docForn, pPIS, pCOFINS
+    );
+    state.e1_docRes  = docRes;
+    state.e1_rootRes = docRes.documentElement;
+
+    // Log
+    const logEl = document.getElementById("s1_log");
+    logEl.innerHTML = log.map(l => {
+      if (l.startsWith("✅") || l.startsWith("Totais")) return `<span class="log-ok">${escHtml(l)}</span>`;
+      if (l.startsWith("  Item")) return `<span class="log-info">${escHtml(l)}</span>`;
+      return escHtml(l);
+    }).join("\n");
+
+    // Stats
+    document.getElementById("stat_itens").textContent = stats.itens;
+    document.getElementById("stat_cfop").textContent  = stats.cfop;
+    document.getElementById("stat_nf").textContent    = stats.numNota;
+    document.getElementById("stat_data").textContent  = stats.data;
+
+    setStatus("✅ Etapa 1 concluída — " + stats.itens + " itens processados.", "ok");
+    toast("✅ Processamento concluído! " + stats.itens + " itens.", "ok");
+  } catch(e) {
+    toast("Erro no processamento: " + e.message, "err");
+    setStatus("Erro: " + e.message, "err");
+    console.error(e);
+  }
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+// ── lógica de substituição ──
+function processar_substituicao(docBase, docForn, pPIS, pCOFINS) {
+  const rootForn = docForn.documentElement;
+  const log  = [];
+  const tots = {vProd:0, vPIS:0, vCOFINS:0, vBC:0, vICMS:0};
+
+  // Metadados fornecedor
+  const numNota  = subst_getTag(rootForn, "nNF");
+  const numLimpo = subst_removeZeros(numNota);
+  const dhEmi    = subst_getTag(rootForn, "dhEmi");
+  const dataFmt  = subst_fmtData(dhEmi);
+  const pesoL    = subst_getTag(rootForn, "pesoL");
+  const pesoB    = subst_getTag(rootForn, "pesoB");
+  const qVol     = subst_getTag(rootForn, "qVol");
+
+  log.push("Fornecedor: NF " + numLimpo + " de " + dataFmt);
+
+  const detsForn = getAllDets(rootForn);
+  log.push(detsForn.length + " itens encontrados no fornecedor");
+
+  // Clonar base
+  const docRes   = docBase.cloneNode(true);
+  const rootRes  = docRes.documentElement;
+  removerAssinatura(rootRes);
+
+  // Remover dets do clone
+  const detsBase = getAllDets(rootRes);
+  if (!detsBase.length) throw new Error("XML Florio não possui nenhum <det>.");
+  const paiDet   = detsBase[0].parentNode;
+
+  // Determinar posição de inserção antes de remover
+  const allChildren = Array.from(paiDet.childNodes);
+  let firstPos = allChildren.indexOf(detsBase[0]);
+
+  // Remover dets existentes
+  for (const d of detsBase) paiDet.removeChild(d);
+
+  // Importar e inserir dets do fornecedor
+  let insertRef = null;
+  {
+    // achar referência de inserção (próximo sibling após onde estavam os dets)
+    const siblings = Array.from(paiDet.childNodes);
+    insertRef = siblings[firstPos] || null;
+  }
+
+  let cfopCount = 0;
+  for (let i = 0; i < detsForn.length; i++) {
+    const detClone = docRes.importNode(detsForn[i], true);
+    const valores  = subst_aplicarItem(detClone, i+1, pPIS, pCOFINS);
+    for (const k of Object.keys(tots)) tots[k] += valores[k] || 0;
+
+    if (insertRef) paiDet.insertBefore(detClone, insertRef);
+    else paiDet.appendChild(detClone);
+
+    cfopCount++;
+    const xProd = getElDeep(detClone, "xProd");
+    const xName = xProd ? xProd.textContent.substring(0,35) : "?";
+    log.push("  Item " + (i+1) + ": " + xName + " | vProd=" + fmt(valores.vProd));
+  }
+
+  subst_atualizarInfoAdic(rootRes, numLimpo, dataFmt);
+  subst_atualizarPesos(rootRes, pesoL, pesoB, qVol);
+  subst_atualizarTotais(rootRes, tots);
+
+  log.push("Totais: vProd=" + fmt(tots.vProd) + " | PIS=" + fmt(tots.vPIS) + " | COFINS=" + fmt(tots.vCOFINS));
+  log.push("✅ Concluído — " + detsForn.length + " itens substituídos.");
+
+  return {
+    docRes,
+    log,
+    stats: { itens: detsForn.length, cfop: cfopCount, numNota: numLimpo, data: dataFmt }
+  };
+}
+
+function subst_getTag(root, name) {
+  const e = root.getElementsByTagNameNS(NS, name)[0] ||
+            root.getElementsByTagName(name)[0];
+  return e ? (e.textContent || "") : "";
+}
+
+function subst_removeZeros(s) {
+  return /^\d+$/.test(s) ? String(parseInt(s,10)) : s;
+}
+
+function subst_fmtData(ds) {
+  try {
+    const d = new Date(ds.substring(0,10));
+    const dd = String(d.getDate()).padStart(2,"0");
+    const mm = String(d.getMonth()+1).padStart(2,"0");
+    return dd + "/" + mm + "/" + d.getFullYear();
+  } catch(e) { return ds.substring(0,10); }
+}
+
+function subst_aplicarItem(det, itemNumber, pPIS, pCOFINS) {
+  const valores = {vProd:0, vPIS:0, vCOFINS:0, vBC:0, vICMS:0};
+  det.setAttribute("nItem", String(itemNumber));
+
+  // CFOP
+  const cfopEls = det.getElementsByTagNameNS(NS,"CFOP");
+  const cfopEl  = cfopEls.length ? cfopEls[0] : det.getElementsByTagName("CFOP")[0];
+  if (cfopEl) cfopEl.textContent = CFOP;
+
+  // vProd
+  const vprodEls = det.getElementsByTagNameNS(NS,"vProd");
+  const vprodEl  = vprodEls.length ? vprodEls[0] : det.getElementsByTagName("vProd")[0];
+  const vProd    = vprodEl ? parseFlt(vprodEl.textContent) : 0;
+  valores.vProd  = vProd;
+
+  // ICMS
+  const icmsTypes = ["ICMS00","ICMS10","ICMS20","ICMS30","ICMS40","ICMS41",
+                     "ICMS50","ICMS51","ICMS60","ICMS70","ICMS90","ICMSSN"];
+  for (const t of icmsTypes) {
+    const sub = (det.getElementsByTagNameNS(NS,t)[0]) ||
+                (det.getElementsByTagName(t)[0]);
+    if (sub) {
+      const vbcE  = sub.getElementsByTagNameNS(NS,"vBC")[0]   || sub.getElementsByTagName("vBC")[0];
+      const vicmsE= sub.getElementsByTagNameNS(NS,"vICMS")[0] || sub.getElementsByTagName("vICMS")[0];
+      if (vbcE)   valores.vBC   = parseFlt(vbcE.textContent);
+      if (vicmsE) valores.vICMS = parseFlt(vicmsE.textContent);
+      break;
+    }
+  }
+
+  // PIS
+  const pisAliqEls = det.getElementsByTagNameNS(NS,"PISAliq");
+  const pisAliq    = pisAliqEls.length ? pisAliqEls[0] : det.getElementsByTagName("PISAliq")[0];
+  if (pisAliq) {
+    const vBC  = arred(vProd);
+    const vPIS = arred(vBC * pPIS / 100);
+    const vbcE = pisAliq.getElementsByTagNameNS(NS,"vBC")[0] || pisAliq.getElementsByTagName("vBC")[0];
+    const ppE  = pisAliq.getElementsByTagNameNS(NS,"pPIS")[0] || pisAliq.getElementsByTagName("pPIS")[0];
+    const vpE  = pisAliq.getElementsByTagNameNS(NS,"vPIS")[0] || pisAliq.getElementsByTagName("vPIS")[0];
+    if (vbcE) vbcE.textContent = fmtbr(vBC);
+    if (ppE)  ppE.textContent  = fmtbr(pPIS);
+    if (vpE)  vpE.textContent  = fmtbr(vPIS);
+    valores.vPIS = vPIS;
+  }
+
+  // COFINS
+  const cofAliqEls = det.getElementsByTagNameNS(NS,"COFINSAliq");
+  const cofAliq    = cofAliqEls.length ? cofAliqEls[0] : det.getElementsByTagName("COFINSAliq")[0];
+  if (cofAliq) {
+    const vBC     = arred(vProd);
+    const vCOFINS = arred(vBC * pCOFINS / 100);
+    const vbcE = cofAliq.getElementsByTagNameNS(NS,"vBC")[0] || cofAliq.getElementsByTagName("vBC")[0];
+    const pcE  = cofAliq.getElementsByTagNameNS(NS,"pCOFINS")[0] || cofAliq.getElementsByTagName("pCOFINS")[0];
+    const vcE  = cofAliq.getElementsByTagNameNS(NS,"vCOFINS")[0] || cofAliq.getElementsByTagName("vCOFINS")[0];
+    if (vbcE) vbcE.textContent = fmtbr(vBC);
+    if (pcE)  pcE.textContent  = fmtbr(pCOFINS);
+    if (vcE)  vcE.textContent  = fmtbr(vCOFINS);
+    valores.vCOFINS = vCOFINS;
+  }
+
+  return valores;
+}
+
+function subst_atualizarInfoAdic(root, numNota, dataFmt) {
+  const texto = `Nota fiscal emitida nos termos do inciso II do art. 456 do RICMS - nota fiscal de aquisição Nº ${numNota}, de ${dataFmt}.`;
+  let infcpl = root.getElementsByTagNameNS(NS,"infCpl")[0] || root.getElementsByTagName("infCpl")[0];
+  if (infcpl) { infcpl.textContent = texto; return; }
+  let infadic = root.getElementsByTagNameNS(NS,"infAdic")[0] || root.getElementsByTagName("infAdic")[0];
+  const infnfe = getInfNFe(root);
+  if (!infadic) {
+    infadic = root.ownerDocument.createElementNS(NS,"infAdic");
+    infnfe.appendChild(infadic);
+  }
+  infcpl = root.ownerDocument.createElementNS(NS,"infCpl");
+  infcpl.textContent = texto;
+  infadic.appendChild(infcpl);
+}
+
+function subst_atualizarPesos(root, pesoL, pesoB, qVol) {
+  for (const [name, val] of [["pesoL",pesoL],["pesoB",pesoB],["qVol",qVol]]) {
+    if (!val) continue;
+    const e = root.getElementsByTagNameNS(NS,name)[0] || root.getElementsByTagName(name)[0];
+    if (e) e.textContent = val;
+  }
+}
+
+function subst_atualizarTotais(root, tots) {
+  const icmstot = root.getElementsByTagNameNS(NS,"ICMSTot")[0] || root.getElementsByTagName("ICMSTot")[0];
+  if (!icmstot) return;
+  const vNF = tots.vProd;
+  const mapa = {
+    vBC: tots.vBC, vICMS: tots.vICMS,
+    vICMSDeson:0, vFCP:0, vBCST:0, vST:0, vFCPST:0, vFCPSTRet:0,
+    vProd: tots.vProd, vFrete:0, vSeg:0, vDesc:0, vII:0, vIPI:0, vIPIDevol:0,
+    vPIS: tots.vPIS, vCOFINS: tots.vCOFINS, vOutro:0, vNF: vNF,
+  };
+  for (const [name, val] of Object.entries(mapa)) {
+    const e = icmstot.getElementsByTagNameNS(NS,name)[0] || icmstot.getElementsByTagName(name)[0];
+    if (e) e.textContent = fmtbr(val);
+  }
+}
+
+// ── Download Etapa 1 ──
+function s1_baixarXML() {
+  if (!state.e1_docRes) { toast("Processe os XMLs primeiro.", "warn"); return; }
+  const base = (state.e1_filenameBase || "resultado").replace(/\.xml$/i,"");
+  download(base + "_substituido.xml", xmlDocToString(state.e1_docRes));
+  toast("✅ XML baixado!", "ok");
+  setStatus("XML Etapa 1 baixado.", "ok");
+}
+
+function s1_enviarEtapa2() {
+  if (!state.e1_docRes) { toast("Processe os XMLs na Etapa 1 primeiro.", "warn"); return; }
+  state.e2_doc      = state.e1_docRes.cloneNode(true);
+  state.e2_root     = state.e2_doc.documentElement;
+  state.e2_filename = (state.e1_filenameBase || "etapa1").replace(/\.xml$/i,"");
+  state.e2_itens    = e2_extrairItens(state.e2_root);
+
+  const infoEl = document.getElementById("e2_fileInfo");
+  infoEl.textContent = "📄 Resultado Etapa 1 — " + state.e2_itens.length + " itens";
+  infoEl.className   = "e2-file-info loaded";
+
+  e2_popularTabela();
+  switchTab(2);
+  setStatus("✅ " + state.e2_itens.length + " itens enviados para a Etapa 2.", "ok");
+  toast("Itens enviados para Etapa 2!", "ok");
+}
+
+// ─── TXT SEFAZ ───
+function s1_baixarTXT() {
+  if (!state.e1_docRes) { toast("Processe os XMLs primeiro.", "warn"); return; }
+  try {
+    const txt  = gerar_txt_emissor(state.e1_docRes.documentElement);
+    const base = (state.e1_filenameBase||"nfe").replace(/\.xml$/i,"");
+    download(base + "_emissor.txt", txt, "text/plain");
+    toast("✅ TXT SEFAZ baixado!", "ok");
+  } catch(e) { toast("Erro ao gerar TXT: "+e.message, "err"); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ETAPA 2 – LÓGICA
+// ═══════════════════════════════════════════════════════════════
+function e2_abrir(input) {
+  const f = input.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const parser = new DOMParser();
+      const doc    = parser.parseFromString(ev.target.result,"application/xml");
+      if (doc.querySelector("parsererror")) throw new Error("XML inválido.");
+      state.e2_doc      = doc;
+      state.e2_root     = doc.documentElement;
+      state.e2_filename = f.name.replace(/\.xml$/i,"");
+      state.e2_itens    = e2_extrairItens(state.e2_root);
+
+      const infoEl = document.getElementById("e2_fileInfo");
+      infoEl.textContent = "📄 " + f.name + " — " + state.e2_itens.length + " itens";
+      infoEl.className   = "e2-file-info loaded";
+
+      e2_popularTabela();
+      setStatus("Arquivo carregado: " + state.e2_itens.length + " itens.", "ok");
+      toast("Arquivo carregado: " + state.e2_itens.length + " itens.", "ok");
+    } catch(e) { toast("Erro: "+e.message,"err"); }
+  };
+  reader.readAsText(f,"UTF-8");
+  input.value="";
+}
+
+function e2_extrairItens(root) {
+  const itens = [];
+  const dets  = getAllDets(root);
+  for (const det of dets) {
+    const prod = getElDeep(det,"prod");
+    if (!prod) continue;
+    const imp = getElDeep(det,"imposto");
+    itens.push({
+      nItem: det.getAttribute("nItem") || "?",
+      xProd: getElDeep(prod,"xProd")?.textContent || "",
+      vProd: parseFlt(getElDeep(prod,"vProd")?.textContent || "0"),
+      det,
+      pis:   _extrairPIS(imp),
+      cof:   _extrairCOFINS(imp),
+      ibs:   _extrairIBSCBS(imp),
+    });
+  }
+  return itens;
+}
+
+function _getSubEl(parent, ...names) {
+  for (const n of names) {
+    const e = parent.getElementsByTagNameNS(NS,n)[0] || parent.getElementsByTagName(n)[0];
+    if (e) return {name:n, el:e};
+  }
+  return null;
+}
+
+function _extrairPIS(imp) {
+  if (!imp) return null;
+  const pisNode = imp.getElementsByTagNameNS(NS,"PIS")[0] || imp.getElementsByTagName("PIS")[0];
+  if (!pisNode) return null;
+  for (const sn of ["PISAliq","PISNT","PISOutr"]) {
+    const sub = pisNode.getElementsByTagNameNS(NS,sn)[0] || pisNode.getElementsByTagName(sn)[0];
+    if (!sub) continue;
+    return {
+      tipo:  sn,
+      cst:   getElDeep(sub,"CST")?.textContent || "",
+      vBC:   parseFlt(getElDeep(sub,"vBC")?.textContent),
+      pPIS:  parseFlt(getElDeep(sub,"pPIS")?.textContent),
+      vPIS:  parseFlt(getElDeep(sub,"vPIS")?.textContent),
+      node:  sub, pisNode
+    };
+  }
+  return null;
+}
+
+function _extrairCOFINS(imp) {
+  if (!imp) return null;
+  const cofNode = imp.getElementsByTagNameNS(NS,"COFINS")[0] || imp.getElementsByTagName("COFINS")[0];
+  if (!cofNode) return null;
+  for (const sn of ["COFINSAliq","COFINSNT","COFINSOutr"]) {
+    const sub = cofNode.getElementsByTagNameNS(NS,sn)[0] || cofNode.getElementsByTagName(sn)[0];
+    if (!sub) continue;
+    return {
+      tipo:    sn,
+      cst:     getElDeep(sub,"CST")?.textContent || "",
+      vBC:     parseFlt(getElDeep(sub,"vBC")?.textContent),
+      pCOFINS: parseFlt(getElDeep(sub,"pCOFINS")?.textContent),
+      vCOFINS: parseFlt(getElDeep(sub,"vCOFINS")?.textContent),
+      node:    sub, cofNode
+    };
+  }
+  return null;
+}
+
+function _extrairIBSCBS(imp) {
+  if (!imp) return null;
+  const ibsNode = imp.getElementsByTagNameNS(NS,"IBSCBS")[0] || imp.getElementsByTagName("IBSCBS")[0];
+  if (!ibsNode) return null;
+  const g = ibsNode.getElementsByTagNameNS(NS,"gIBSCBS")[0] || ibsNode.getElementsByTagName("gIBSCBS")[0];
+  if (!g) return null;
+  const guf  = g.getElementsByTagNameNS(NS,"gIBSUF")[0] || g.getElementsByTagName("gIBSUF")[0];
+  const gcbs = g.getElementsByTagNameNS(NS,"gCBS")[0]   || g.getElementsByTagName("gCBS")[0];
+  return {
+    ibsNode, node: g,
+    vBC:    parseFlt(getElDeep(g,"vBC")?.textContent),
+    pIBSUF: parseFlt(getElDeep(guf,"pIBSUF")?.textContent),
+    vIBS:   parseFlt(getElDeep(g,"vIBS")?.textContent),
+    pCBS:   parseFlt(getElDeep(gcbs,"pCBS")?.textContent),
+    vCBS:   parseFlt(getElDeep(gcbs,"vCBS")?.textContent),
+    guf, gcbs
+  };
+}
+
+function _converterPISNT(item, vProd, pPIS) {
+  const pis = item.pis;
+  if (!pis || pis.tipo !== "PISNT") return false;
+  const pisNode = pis.pisNode;
+  const pisnt   = pis.node;
+  const doc     = pisnt.ownerDocument;
+  pisNode.removeChild(pisnt);
+  const novo    = doc.createElementNS(NS,"PISAliq");
+  const cstEl   = doc.createElementNS(NS,"CST");   cstEl.textContent   = "01";
+  const vbcEl   = doc.createElementNS(NS,"vBC");   vbcEl.textContent   = fmt(arred(vProd));
+  const ppEl    = doc.createElementNS(NS,"pPIS");   ppEl.textContent   = fmt(pPIS);
+  const vpEl    = doc.createElementNS(NS,"vPIS");   vpEl.textContent   = fmt(arred(vProd*pPIS/100));
+  novo.appendChild(cstEl); novo.appendChild(vbcEl);
+  novo.appendChild(ppEl);  novo.appendChild(vpEl);
+  pisNode.appendChild(novo);
+  item.pis = { tipo:"PISAliq", cst:"01", vBC: arred(vProd),
+    pPIS, vPIS: arred(vProd*pPIS/100), node:novo, pisNode, convertido:true };
+  return true;
+}
+
+function _converterCOFINSNT(item, vProd, pCOFINS) {
+  const cof = item.cof;
+  if (!cof || cof.tipo !== "COFINSNT") return false;
+  const cofNode = cof.cofNode;
+  const cofnt   = cof.node;
+  const doc     = cofnt.ownerDocument;
+  cofNode.removeChild(cofnt);
+  const novo = doc.createElementNS(NS,"COFINSAliq");
+  const cstEl = doc.createElementNS(NS,"CST");     cstEl.textContent    = "01";
+  const vbcEl = doc.createElementNS(NS,"vBC");     vbcEl.textContent    = fmt(arred(vProd));
+  const pcEl  = doc.createElementNS(NS,"pCOFINS"); pcEl.textContent     = fmt(pCOFINS);
+  const vcEl  = doc.createElementNS(NS,"vCOFINS"); vcEl.textContent     = fmt(arred(vProd*pCOFINS/100));
+  novo.appendChild(cstEl); novo.appendChild(vbcEl);
+  novo.appendChild(pcEl);  novo.appendChild(vcEl);
+  cofNode.appendChild(novo);
+  item.cof = { tipo:"COFINSAliq", cst:"01", vBC: arred(vProd),
+    pCOFINS, vCOFINS: arred(vProd*pCOFINS/100), node:novo, cofNode, convertido:true };
+  return true;
+}
+
+function _converterIBSCST200(ibsNode) {
+  const cstE = ibsNode.getElementsByTagNameNS(NS,"CST")[0] || ibsNode.getElementsByTagName("CST")[0];
+  if (cstE) cstE.textContent = "000";
+  const cctE = ibsNode.getElementsByTagNameNS(NS,"cClassTrib")[0] || ibsNode.getElementsByTagName("cClassTrib")[0];
+  if (cctE && !String(cctE.textContent).startsWith("000")) cctE.textContent = "000001";
+  const g = ibsNode.getElementsByTagNameNS(NS,"gIBSCBS")[0] || ibsNode.getElementsByTagName("gIBSCBS")[0];
+  if (!g) return;
+  for (const sec of ["gIBSUF","gIBSMun","gCBS"]) {
+    const s = g.getElementsByTagNameNS(NS,sec)[0] || g.getElementsByTagName(sec)[0];
+    if (!s) continue;
+    const greds = Array.from(s.getElementsByTagNameNS(NS,"gRed").length ?
+      s.getElementsByTagNameNS(NS,"gRed") : s.getElementsByTagName("gRed"));
+    for (const gr of greds) s.removeChild(gr);
+  }
+}
+
+function aplicarCorrecaoItem(item, pPIS, pCOFINS, pIBSUF, pCBS) {
+  const vProd = item.vProd;
+
+  // PIS
+  _converterPISNT(item, vProd, pPIS);
+  if (item.pis && item.pis.tipo === "PISAliq") {
+    const node = item.pis.node;
+    const vBC  = arred(vProd); const vPIS = arred(vBC*pPIS/100);
+    const vbcE  = node.getElementsByTagNameNS(NS,"vBC")[0]  || node.getElementsByTagName("vBC")[0];
+    const ppE   = node.getElementsByTagNameNS(NS,"pPIS")[0] || node.getElementsByTagName("pPIS")[0];
+    const vpE   = node.getElementsByTagNameNS(NS,"vPIS")[0] || node.getElementsByTagName("vPIS")[0];
+    if (vbcE) vbcE.textContent = fmt(vBC);
+    if (ppE)  ppE.textContent  = fmt(pPIS);
+    if (vpE)  vpE.textContent  = fmt(vPIS);
+    item.pis.vBC=vBC; item.pis.pPIS=pPIS; item.pis.vPIS=vPIS;
+  }
+
+  // COFINS
+  _converterCOFINSNT(item, vProd, pCOFINS);
+  if (item.cof && item.cof.tipo === "COFINSAliq") {
+    const node = item.cof.node;
+    const vBC  = arred(vProd); const vCOFINS = arred(vBC*pCOFINS/100);
+    const vbcE = node.getElementsByTagNameNS(NS,"vBC")[0]     || node.getElementsByTagName("vBC")[0];
+    const pcE  = node.getElementsByTagNameNS(NS,"pCOFINS")[0] || node.getElementsByTagName("pCOFINS")[0];
+    const vcE  = node.getElementsByTagNameNS(NS,"vCOFINS")[0] || node.getElementsByTagName("vCOFINS")[0];
+    if (vbcE) vbcE.textContent = fmt(vBC);
+    if (pcE)  pcE.textContent  = fmt(pCOFINS);
+    if (vcE)  vcE.textContent  = fmt(vCOFINS);
+    item.cof.vBC=vBC; item.cof.pCOFINS=pCOFINS; item.cof.vCOFINS=vCOFINS;
+  }
+
+  // IBS
+  if (item.ibs) {
+    const ibsNode = item.ibs.ibsNode;
+    const cstEl   = ibsNode.getElementsByTagNameNS(NS,"CST")[0] || ibsNode.getElementsByTagName("CST")[0];
+    if (cstEl && !["000","001","002"].includes(cstEl.textContent)) {
+      _converterIBSCST200(ibsNode);
+    }
+    const g   = item.ibs.node;
+    const vBC = arred(vProd); const vIBS = arred(vBC*pIBSUF/100); const vCBS = arred(vBC*pCBS/100);
+    const vbcE = g.getElementsByTagNameNS(NS,"vBC")[0] || g.getElementsByTagName("vBC")[0];
+    if (vbcE) vbcE.textContent = fmt(vBC);
+    const guf  = item.ibs.guf;
+    if (guf) {
+      const pE = guf.getElementsByTagNameNS(NS,"pIBSUF")[0] || guf.getElementsByTagName("pIBSUF")[0];
+      const vE = guf.getElementsByTagNameNS(NS,"vIBSUF")[0] || guf.getElementsByTagName("vIBSUF")[0];
+      if (pE) pE.textContent = fmt4(pIBSUF);
+      if (vE) vE.textContent = fmt(vIBS);
+    }
+    const gmun = g.getElementsByTagNameNS(NS,"gIBSMun")[0] || g.getElementsByTagName("gIBSMun")[0];
+    if (gmun) {
+      const vMun = gmun.getElementsByTagNameNS(NS,"vIBSMun")[0] || gmun.getElementsByTagName("vIBSMun")[0];
+      if (vMun) vMun.textContent = "0.00";
+    }
+    const vibsE = g.getElementsByTagNameNS(NS,"vIBS")[0] || g.getElementsByTagName("vIBS")[0];
+    if (vibsE) vibsE.textContent = fmt(vIBS);
+    const gcbs = item.ibs.gcbs;
+    if (gcbs) {
+      const pcE = gcbs.getElementsByTagNameNS(NS,"pCBS")[0] || gcbs.getElementsByTagName("pCBS")[0];
+      const vcE = gcbs.getElementsByTagNameNS(NS,"vCBS")[0] || gcbs.getElementsByTagName("vCBS")[0];
+      if (pcE) pcE.textContent = fmt4(pCBS);
+      if (vcE) vcE.textContent = fmt(vCBS);
+    }
+    item.ibs.vBC=vBC; item.ibs.pIBSUF=pIBSUF; item.ibs.vIBS=vIBS;
+    item.ibs.pCBS=pCBS; item.ibs.vCBS=vCBS;
+  }
+}
+
+function recalcularTotaisXML(root, itens) {
+  const tPIS  = itens.reduce((a,i)=> a + (i.pis && i.pis.tipo==="PISAliq"    ? i.pis.vPIS  : 0), 0);
+  const tCOF  = itens.reduce((a,i)=> a + (i.cof && i.cof.tipo==="COFINSAliq" ? i.cof.vCOFINS : 0), 0);
+  const tIBS  = itens.reduce((a,i)=> a + (i.ibs ? i.ibs.vIBS : 0), 0);
+  const tCBS  = itens.reduce((a,i)=> a + (i.ibs ? i.ibs.vCBS : 0), 0);
+
+  const infnfe  = getInfNFe(root);
+  const total   = infnfe.getElementsByTagNameNS(NS,"total")[0]   || infnfe.getElementsByTagName("total")[0];
+  const icmstot = total ? (total.getElementsByTagNameNS(NS,"ICMSTot")[0] || total.getElementsByTagName("ICMSTot")[0]) : null;
+  if (icmstot) {
+    const vPISEl  = icmstot.getElementsByTagNameNS(NS,"vPIS")[0]    || icmstot.getElementsByTagName("vPIS")[0];
+    const vCOFEl  = icmstot.getElementsByTagNameNS(NS,"vCOFINS")[0] || icmstot.getElementsByTagName("vCOFINS")[0];
+    if (vPISEl) vPISEl.textContent = fmt(tPIS);
+    if (vCOFEl) vCOFEl.textContent = fmt(tCOF);
+  }
+  const ibscbstot = total ? (total.getElementsByTagNameNS(NS,"IBSCBSTot")[0] || total.getElementsByTagName("IBSCBSTot")[0]) : null;
+  if (ibscbstot) {
+    const gibs = ibscbstot.getElementsByTagNameNS(NS,"gIBS")[0] || ibscbstot.getElementsByTagName("gIBS")[0];
+    const gcbs = ibscbstot.getElementsByTagNameNS(NS,"gCBS")[0] || ibscbstot.getElementsByTagName("gCBS")[0];
+    if (gibs) {
+      const vibsufE = gibs.getElementsByTagNameNS(NS,"vIBSUF")[0] || gibs.getElementsByTagName("vIBSUF")[0];
+      const vibsE   = gibs.getElementsByTagNameNS(NS,"vIBS")[0]   || gibs.getElementsByTagName("vIBS")[0];
+      if (vibsufE) vibsufE.textContent = fmt(tIBS);
+      if (vibsE)   vibsE.textContent   = fmt(tIBS);
+    }
+    if (gcbs) {
+      const vcbsE = gcbs.getElementsByTagNameNS(NS,"vCBS")[0] || gcbs.getElementsByTagName("vCBS")[0];
+      if (vcbsE) vcbsE.textContent = fmt(tCBS);
+    }
+  }
+  return {tPIS, tCOF, tIBS, tCBS};
+}
+
+// ── Tabela Etapa 2 ──
+function e2_popularTabela() {
+  const tbody = document.getElementById("e2_tbody");
+  tbody.innerHTML = "";
+  if (!state.e2_itens.length) {
+    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;padding:30px;color:var(--text-muted);">Nenhum item encontrado</td></tr>';
+    return;
+  }
+  for (let i=0; i<state.e2_itens.length; i++) {
+    e2_inserirRow(i);
+  }
+}
+
+function e2_inserirRow(idx) {
+  const item = state.e2_itens[idx];
+  const pis  = item.pis;
+  const cof  = item.cof;
+  const ibs  = item.ibs;
+  const isPISAliq  = pis && pis.tipo === "PISAliq";
+  const isCOFAliq  = cof && cof.tipo === "COFINSAliq";
+  const foiConv    = (pis && pis.convertido) || (cof && cof.convertido);
+
+  let cls = "row-par";
+  if (foiConv) cls = "row-conv";
+  else if (!isPISAliq && !isCOFAliq) cls = "row-nt";
+  else cls = idx%2===0 ? "row-par" : "row-impar";
+
+  const cells = [
+    item.nItem,
+    escHtml(item.xProd),
+    fmt(item.vProd),
+    isPISAliq ? fmt(pis.vBC) : "NT",
+    isPISAliq ? fmt(pis.pPIS) : "NT",
+    pis ? fmt(pis.vPIS) : "0.00",
+    isCOFAliq ? fmt(cof.vBC) : "NT",
+    isCOFAliq ? fmt(cof.pCOFINS) : "NT",
+    cof ? fmt(cof.vCOFINS) : "0.00",
+    ibs ? fmt(ibs.vBC) : "—",
+    ibs ? fmt4(ibs.pIBSUF) : "—",
+    ibs ? fmt(ibs.vIBS) : "—",
+    ibs ? fmt4(ibs.pCBS) : "—",
+    ibs ? fmt(ibs.vCBS) : "—",
+  ];
+
+  const tbody = document.getElementById("e2_tbody");
+  const tr    = document.createElement("tr");
+  tr.className = cls;
+  tr.dataset.idx = idx;
+  tr.addEventListener("click", () => e2_selecionarItem(idx));
+  for (let c=0; c<cells.length; c++) {
+    const td = document.createElement("td");
+    td.innerHTML = cells[c];
+    tr.appendChild(td);
+  }
+  tbody.appendChild(tr);
+}
+
+function e2_refreshRow(idx) {
+  const tbody = document.getElementById("e2_tbody");
+  const existing = tbody.querySelector(`tr[data-idx="${idx}"]`);
+  if (existing) tbody.removeChild(existing);
+  // Insert at correct position
+  const rows = Array.from(tbody.querySelectorAll("tr[data-idx]"));
+  const before = rows.find(r => parseInt(r.dataset.idx) > idx);
+  const tmp = document.createElement("tbody");
+  document.getElementById("e2_table").appendChild(tmp);
+  const saveParent = tbody;
+
+  // Temporarily generate row
+  const frag = document.createElement("template");
+  const item = state.e2_itens[idx];
+  const pis  = item.pis;
+  const cof  = item.cof;
+  const ibs  = item.ibs;
+  const isPISAliq  = pis && pis.tipo === "PISAliq";
+  const isCOFAliq  = cof && cof.tipo === "COFINSAliq";
+  const foiConv    = (pis && pis.convertido) || (cof && cof.convertido);
+  let cls = foiConv ? "row-conv" : (!isPISAliq && !isCOFAliq ? "row-nt" : (idx%2===0 ? "row-par" : "row-impar"));
+  const cells = [
+    item.nItem, escHtml(item.xProd), fmt(item.vProd),
+    isPISAliq ? fmt(pis.vBC) : "NT", isPISAliq ? fmt(pis.pPIS) : "NT", pis ? fmt(pis.vPIS) : "0.00",
+    isCOFAliq ? fmt(cof.vBC) : "NT", isCOFAliq ? fmt(cof.pCOFINS) : "NT", cof ? fmt(cof.vCOFINS) : "0.00",
+    ibs ? fmt(ibs.vBC) : "—", ibs ? fmt4(ibs.pIBSUF) : "—", ibs ? fmt(ibs.vIBS) : "—",
+    ibs ? fmt4(ibs.pCBS) : "—", ibs ? fmt(ibs.vCBS) : "—",
+  ];
+  const tr = document.createElement("tr");
+  tr.className = cls; tr.dataset.idx = idx;
+  tr.addEventListener("click", () => e2_selecionarItem(idx));
+  for (const c of cells) {
+    const td = document.createElement("td"); td.innerHTML = c; tr.appendChild(td);
+  }
+  if (before) saveParent.insertBefore(tr, before);
+  else saveParent.appendChild(tr);
+
+  // Reapply selection highlight
+  if (state.e2_idxSel === idx) tr.classList.add("selected");
+}
+
+function e2_selecionarItem(idx) {
+  // Clear prev selection
+  document.querySelectorAll("#e2_tbody tr.selected").forEach(r => r.classList.remove("selected"));
+  const tr = document.querySelector(`#e2_tbody tr[data-idx="${idx}"]`);
+  if (tr) tr.classList.add("selected");
+  state.e2_idxSel = idx;
+
+  const item = state.e2_itens[idx];
+  document.getElementById("e2_edit_title").textContent = "Item " + item.nItem + ": " + item.xProd.substring(0,40);
+  document.getElementById("ep_vProd").value = fmt(item.vProd);
+
+  const pis = item.pis;
+  document.getElementById("ep_pPIS").value = pis && pis.tipo==="PISAliq" ? fmt(pis.pPIS) : "NT";
+  document.getElementById("ep_vPIS").value = pis ? fmt(pis.vPIS) : "0.00";
+
+  const cof = item.cof;
+  document.getElementById("ep_pCOFINS").value = cof && cof.tipo==="COFINSAliq" ? fmt(cof.pCOFINS) : "NT";
+  document.getElementById("ep_vCOFINS").value = cof ? fmt(cof.vCOFINS) : "0.00";
+
+  const ibs = item.ibs;
+  document.getElementById("ep_pIBSUF").value = ibs ? fmt4(ibs.pIBSUF) : "—";
+  document.getElementById("ep_vIBS").value   = ibs ? fmt(ibs.vIBS)    : "—";
+  document.getElementById("ep_pCBS").value   = ibs ? fmt4(ibs.pCBS)   : "—";
+  document.getElementById("ep_vCBS").value   = ibs ? fmt(ibs.vCBS)    : "—";
+}
+
+function e2_recalcularItem() {
+  if (state.e2_idxSel === null) { toast("Selecione um item primeiro.","warn"); return; }
+  const pPIS    = parseFlt(document.getElementById("ep_pPIS").value);
+  const pCOFINS = parseFlt(document.getElementById("ep_pCOFINS").value);
+  const pIBSUF  = parseFlt(document.getElementById("ep_pIBSUF").value);
+  const pCBS    = parseFlt(document.getElementById("ep_pCBS").value);
+  if (isNaN(pPIS)||isNaN(pCOFINS)) { toast("Verifique os percentuais.","warn"); return; }
+
+  const idx = state.e2_idxSel;
+  aplicarCorrecaoItem(state.e2_itens[idx], pPIS, pCOFINS, pIBSUF, pCBS);
+  e2_refreshRow(idx);
+  e2_selecionarItem(idx);
+  setStatus("Item " + state.e2_itens[idx].nItem + " recalculado.", "ok");
+}
+
+function e2_aplicarTodos() {
+  if (!state.e2_itens.length) { toast("Nenhum XML carregado na Etapa 2.","warn"); return; }
+  const pPIS    = parseFlt(document.getElementById("g_pPIS").value);
+  const pCOFINS = parseFlt(document.getElementById("g_pCOFINS").value);
+  const pIBSUF  = parseFlt(document.getElementById("g_pIBSUF").value);
+  const pCBS    = parseFlt(document.getElementById("g_pCBS").value);
+  for (let i=0; i<state.e2_itens.length; i++) {
+    aplicarCorrecaoItem(state.e2_itens[i], pPIS, pCOFINS, pIBSUF, pCBS);
+  }
+  e2_popularTabela();
+  setStatus("Alíquotas aplicadas a " + state.e2_itens.length + " itens.", "ok");
+  toast("✅ Alíquotas aplicadas a " + state.e2_itens.length + " itens.", "ok");
+}
+
+function e2_recalcularTotais() {
+  if (!state.e2_root) { toast("Nenhum XML carregado.","warn"); return; }
+  const {tPIS,tCOF,tIBS,tCBS} = recalcularTotaisXML(state.e2_root, state.e2_itens);
+  const msg = `Totais — PIS: R$ ${fmt(tPIS)} | COFINS: R$ ${fmt(tCOF)} | IBS: R$ ${fmt(tIBS)} | CBS: R$ ${fmt(tCBS)}`;
+  setStatus(msg, "ok");
+  toast("✅ " + msg, "ok", 5000);
+}
+
+function e2_baixarXML() {
+  if (!state.e2_doc) { toast("Nenhum XML carregado.","warn"); return; }
+  removerAssinatura(state.e2_root);
+  download((state.e2_filename||"nfe") + "_corrigido.xml", xmlDocToString(state.e2_doc));
+  toast("✅ XML baixado!\n⚠ Assinatura removida — reassine antes de transmitir à SEFAZ.", "ok", 5000);
+  setStatus("XML corrigido baixado.", "ok");
+}
+
+function e2_baixarTXT() {
+  if (!state.e2_root) { toast("Nenhum XML carregado.","warn"); return; }
+  try {
+    const txt = gerar_txt_emissor(state.e2_root);
+    download((state.e2_filename||"nfe") + "_emissor.txt", txt, "text/plain");
+    toast("✅ TXT SEFAZ baixado!", "ok");
+  } catch(e) { toast("Erro ao gerar TXT: "+e.message,"err"); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TXT SEFAZ – Emissor Gratuito v3.10.31
+// ═══════════════════════════════════════════════════════════════
+function gerar_txt_emissor(root) {
+  const linhas = [];
+  function L(...campos) { linhas.push(campos.join("|") + "|"); }
+  function gv(el, ...names) {
+    if (!el) return "";
+    let cur = el;
+    for (const n of names) {
+      cur = cur.getElementsByTagNameNS(NS,n)[0] || cur.getElementsByTagName(n)[0];
+      if (!cur) return "";
+    }
+    return cur.textContent || "";
+  }
+  function fvt(v,d=2) {
+    const n = parseFloat(String(v||"").replace(",","."));
+    return isNaN(n) ? "" : n.toFixed(d);
+  }
+  function dataEmi(ds) { const s=String(ds||"").trim(); return s.length>=10?s.substring(0,10):s; }
+  function horaEmi(ds) { const s=String(ds||"").trim(); return s.includes("T")&&s.length>=19?s.substring(11,19):"00:00:00"; }
+
+  const infnfe = getInfNFe(root);
+  const ide    = infnfe.getElementsByTagNameNS(NS,"ide")[0]    || infnfe.getElementsByTagName("ide")[0];
+  const emit   = infnfe.getElementsByTagNameNS(NS,"emit")[0]   || infnfe.getElementsByTagName("emit")[0];
+  const dest   = infnfe.getElementsByTagNameNS(NS,"dest")[0]   || infnfe.getElementsByTagName("dest")[0];
+  const total  = infnfe.getElementsByTagNameNS(NS,"total")[0]  || infnfe.getElementsByTagName("total")[0];
+  const icmst  = total  ? (total.getElementsByTagNameNS(NS,"ICMSTot")[0]  || total.getElementsByTagName("ICMSTot")[0]) : null;
+  const transp = infnfe.getElementsByTagNameNS(NS,"transp")[0] || infnfe.getElementsByTagName("transp")[0];
+  const cobr   = infnfe.getElementsByTagNameNS(NS,"cobr")[0]   || infnfe.getElementsByTagName("cobr")[0];
+  const fat    = cobr   ? (cobr.getElementsByTagNameNS(NS,"fat")[0]       || cobr.getElementsByTagName("fat")[0]) : null;
+  const infadic= infnfe.getElementsByTagNameNS(NS,"infAdic")[0]|| infnfe.getElementsByTagName("infAdic")[0];
+
+  const gi = (...n) => gv(ide,   ...n);
+  const ge = (...n) => gv(emit,  ...n);
+  const gd = (...n) => gv(dest,  ...n);
+  const gt = (...n) => gv(icmst, ...n);
+
+  // A
+  const versao = infnfe.getAttribute("versao") || "4.00";
+  const nfeId  = infnfe.getAttribute("Id") || "";
+  L("A", versao, nfeId);
+
+  // B
+  const dhEmi    = gi("dhEmi");
+  const dhSaiEnt = gi("dhSaiEnt") || dhEmi;
+  L("B", gi("cUF"),gi("cNF"),gi("natOp"),gi("indPag"),
+    gi("mod"),gi("serie"),gi("nNF"),
+    dataEmi(dhEmi), dataEmi(dhSaiEnt),
+    gi("tpNF"),gi("idDest"),gi("cMunFG"),
+    gi("tpImp"),gi("tpEmis"),gi("cDV"),
+    gi("tpAmb"),gi("finNFe"),gi("indFinal"),
+    gi("indPres"),gi("indIntermed"),
+    gi("procEmi"),gi("verProc"),
+    gi("dhCont"),gi("xJust"));
+
+  // C
+  L("C", ge("xNome"),ge("xFant"),ge("IE"),ge("IEST"),ge("IM"),ge("CNAE"),ge("CRT"));
+  const cnpjEmit = ge("CNPJ"), cpfEmit = ge("CPF");
+  if (cnpjEmit) L("C02", cnpjEmit); else if (cpfEmit) L("C02a", cpfEmit);
+  const endEmit = emit ? (emit.getElementsByTagNameNS(NS,"enderEmit")[0] || emit.getElementsByTagName("enderEmit")[0]) : null;
+  if (endEmit) {
+    const ee = (...n) => gv(endEmit,...n);
+    L("C05", ee("xLgr"),ee("nro"),ee("xCpl"),ee("xBairro"),
+      ee("cMun"),ee("xMun"),ee("UF"),ee("CEP"),ee("cPais"),ee("xPais"),ee("fone"));
+  }
+
+  // D
+  L("D", gd("xNome"),gd("indIEDest"),gd("IE"),gd("ISUF"),gd("IM"),gd("email"));
+  const cnpjDest=gd("CNPJ"), cpfDest=gd("CPF"), idDest=gd("idEstrangeiro");
+  if (cnpjDest) L("D02",cnpjDest); else if (cpfDest) L("D02a",cpfDest); else if (idDest) L("D02b",idDest);
+  const endDest = dest ? (dest.getElementsByTagNameNS(NS,"enderDest")[0] || dest.getElementsByTagName("enderDest")[0]) : null;
+  if (endDest) {
+    const ed = (...n) => gv(endDest,...n);
+    L("D05", ed("xLgr"),ed("nro"),ed("xCpl"),ed("xBairro"),
+      ed("cMun"),ed("xMun"),ed("UF"),ed("CEP"),ed("cPais"),ed("xPais"),ed("fone"));
+  }
+
+  // E Retirada
+  const retirada = infnfe.getElementsByTagNameNS(NS,"retirada")[0] || infnfe.getElementsByTagName("retirada")[0];
+  if (retirada) {
+    const er=(...n)=>gv(retirada,...n);
+    const cnpjR=er("CNPJ"),cpfR=er("CPF");
+    if(cnpjR) L("E02",cnpjR); else if(cpfR) L("E02a",cpfR);
+    L("E05",er("xLgr"),er("nro"),er("xCpl"),er("xBairro"),er("cMun"),er("xMun"),er("UF"),er("CEP"),er("cPais"),er("xPais"),er("fone"));
+  }
+
+  // F Entrega
+  const entrega = infnfe.getElementsByTagNameNS(NS,"entrega")[0] || infnfe.getElementsByTagName("entrega")[0];
+  if (entrega) {
+    const ef=(...n)=>gv(entrega,...n);
+    const cnpjF=ef("CNPJ"),cpfF=ef("CPF");
+    if(cnpjF) L("F02",cnpjF); else if(cpfF) L("F02a",cpfF);
+    L("F05",ef("xLgr"),ef("nro"),ef("xCpl"),ef("xBairro"),ef("cMun"),ef("xMun"),ef("UF"),ef("CEP"),ef("cPais"),ef("xPais"),ef("fone"));
+  }
+
+  // G autXML
+  const autXMLs = Array.from(infnfe.getElementsByTagNameNS(NS,"autXML").length ?
+    infnfe.getElementsByTagNameNS(NS,"autXML") : infnfe.getElementsByTagName("autXML"));
+  for (const a of autXMLs) {
+    const cn=gv(a,"CNPJ"),cp=gv(a,"CPF");
+    if(cn) L("GA",cn); else if(cp) L("GAa",cp);
+  }
+
+  // H – Itens
+  const dets = getAllDets(infnfe.ownerDocument ? infnfe.ownerDocument.documentElement : root);
+  // filter only direct infnfe dets
+  for (const det of getAllDets(infnfe)) {
+    const nItem = det.getAttribute("nItem")||"";
+    const prod  = det.getElementsByTagNameNS(NS,"prod")[0] || det.getElementsByTagName("prod")[0];
+    const imp   = det.getElementsByTagNameNS(NS,"imposto")[0] || det.getElementsByTagName("imposto")[0];
+    if (!prod) continue;
+    const gp=(...n)=>gv(prod,...n);
+
+    L("H", nItem, gp("cProd"),gp("cEAN"),gp("xProd"),gp("NCM"),
+      gp("EXTIPI"),gp("CFOP"),
+      gp("uCom"),fvt(gp("qCom"),4),fvt(gp("vUnCom"),10),
+      fvt(gp("vProd")),
+      gp("cEANTrib"),gp("uTrib"),
+      fvt(gp("qTrib"),4),fvt(gp("vUnTrib"),10),
+      fvt(gp("vFrete")),fvt(gp("vSeg")),
+      fvt(gp("vDesc")),fvt(gp("vOutro")),
+      gp("indTot"),gp("xPed"),gp("nItemPed"),gp("nFCI"));
+
+    // NVE
+    const nves = Array.from(prod.getElementsByTagNameNS(NS,"NVE").length ?
+      prod.getElementsByTagNameNS(NS,"NVE") : prod.getElementsByTagName("NVE"));
+    for (const nve of nves) L("H04a", nve.textContent||"");
+
+    // DI
+    const dis = Array.from(prod.getElementsByTagNameNS(NS,"DI").length ?
+      prod.getElementsByTagNameNS(NS,"DI") : prod.getElementsByTagName("DI"));
+    for (const di of dis) {
+      const gdi=(...n)=>gv(di,...n);
+      L("I",gdi("nDI"),gdi("dDI"),gdi("xLocDesemb"),gdi("UFDesemb"),gdi("dDesemb"),
+        gdi("tpViaTransp"),gdi("vAFRMM"),gdi("tpIntermedio"),gdi("CNPJ"),gdi("UFTerceiro"),gdi("cExportador"));
+      const adis = Array.from(di.getElementsByTagNameNS(NS,"adi").length ?
+        di.getElementsByTagNameNS(NS,"adi") : di.getElementsByTagName("adi"));
+      for (const adi of adis) {
+        const ga=(...n)=>gv(adi,...n);
+        L("I18",ga("nSeqAdic"),ga("cFabricante"),ga("vDescDI"),ga("nDraw"));
+      }
+    }
+
+    // Rastro
+    const rastros = Array.from(prod.getElementsByTagNameNS(NS,"rastro").length ?
+      prod.getElementsByTagNameNS(NS,"rastro") : prod.getElementsByTagName("rastro"));
+    for (const r of rastros) {
+      const gr=(...n)=>gv(r,...n);
+      L("I80",gr("nLote"),gr("qLote"),gr("dFab"),gr("dVal"),gr("cAgreg"));
+    }
+
+    // ICMS
+    if (imp) {
+      const icmsNode = imp.getElementsByTagNameNS(NS,"ICMS")[0] || imp.getElementsByTagName("ICMS")[0];
+      if (icmsNode) {
+        const icmsMap = {
+          "ICMS00":"N02","ICMS10":"N03","ICMS20":"N04","ICMS30":"N05",
+          "ICMS40":"N06","ICMS41":"N07","ICMS50":"N08","ICMS51":"N09",
+          "ICMS60":"N10","ICMS70":"N11","ICMS90":"N12",
+          "ICMSSN101":"N10a","ICMSSN102":"N10b","ICMSSN201":"N10c",
+          "ICMSSN202":"N10d","ICMSSN500":"N10e","ICMSSN900":"N10f",
+        };
+        for (const [tipo,reg] of Object.entries(icmsMap)) {
+          const sub = icmsNode.getElementsByTagNameNS(NS,tipo)[0] || icmsNode.getElementsByTagName(tipo)[0];
+          if (!sub) continue;
+          const gs=(...n)=>gv(sub,...n);
+          if (tipo==="ICMS00")
+            L(reg,gs("orig"),gs("CST"),gs("modBC"),fvt(gs("vBC")),fvt(gs("pICMS"),4),fvt(gs("vICMS")));
+          else if (tipo==="ICMS10")
+            L(reg,gs("orig"),gs("CST"),gs("modBC"),fvt(gs("vBC")),fvt(gs("pICMS"),4),fvt(gs("vICMS")),
+              gs("modBCST"),fvt(gs("pMVAST"),4),fvt(gs("pRedBCST"),4),
+              fvt(gs("vBCST")),fvt(gs("pICMSST"),4),fvt(gs("vICMSST")),
+              fvt(gs("vBCFCPST")),fvt(gs("pFCPST"),4),fvt(gs("vFCPST")));
+          else if (tipo==="ICMS20")
+            L(reg,gs("orig"),gs("CST"),gs("modBC"),fvt(gs("pRedBC"),4),fvt(gs("vBC")),
+              fvt(gs("pICMS"),4),fvt(gs("vICMS")),fvt(gs("vICMSDeson")),gs("motDesICMS"));
+          else if (["ICMS40","ICMS41","ICMS50"].includes(tipo))
+            L(reg,gs("orig"),gs("CST"),fvt(gs("vICMSDeson")),gs("motDesICMS"));
+          else if (tipo==="ICMS60")
+            L(reg,gs("orig"),gs("CST"),fvt(gs("vBCSTRet")),fvt(gs("pST"),4),
+              fvt(gs("vICMSSTRet")),fvt(gs("vBCFCPSTRet")),fvt(gs("pFCPSTRet"),4),fvt(gs("vFCPSTRet")));
+          else if (["ICMSSN101","ICMSSN102","ICMSSN201","ICMSSN202","ICMSSN500","ICMSSN900"].includes(tipo))
+            L(reg,gs("orig"),gs("CSOSN"),fvt(gs("pCredSN"),4),fvt(gs("vCredICMSSN")));
+          else
+            L(reg,gs("orig"),gs("CST"),fvt(gs("vBC")),fvt(gs("pICMS"),4),fvt(gs("vICMS")));
+          break;
+        }
+      }
+
+      // IPI
+      const ipiNode = imp.getElementsByTagNameNS(NS,"IPI")[0] || imp.getElementsByTagName("IPI")[0];
+      if (ipiNode) {
+        const ipiTrib = ipiNode.getElementsByTagNameNS(NS,"IPITrib")[0] || ipiNode.getElementsByTagName("IPITrib")[0];
+        const ipiNT   = ipiNode.getElementsByTagNameNS(NS,"IPINT")[0]   || ipiNode.getElementsByTagName("IPINT")[0];
+        const gipi=(...n)=>gv(ipiNode,...n);
+        if (ipiTrib) {
+          const git=(...n)=>gv(ipiTrib,...n);
+          L("O07",gipi("clEnq"),gipi("CNPJProd"),gipi("cSelo"),gipi("qSelo"),gipi("cEnq"),
+            git("CST"),fvt(git("vBC")),fvt(git("pIPI"),4),fvt(git("qUnid"),4),fvt(git("vUnid"),4),fvt(git("vIPI")));
+        } else if (ipiNT) {
+          L("O08", gv(ipiNT,"CST"));
+        }
+      }
+
+      // II
+      const iiNode = imp.getElementsByTagNameNS(NS,"II")[0] || imp.getElementsByTagName("II")[0];
+      if (iiNode) {
+        const gii=(...n)=>gv(iiNode,...n);
+        L("P",fvt(gii("vBC")),fvt(gii("vDespAdu")),fvt(gii("vII")),fvt(gii("vIOF")));
+      }
+
+      // PIS
+      const pisNode = imp.getElementsByTagNameNS(NS,"PIS")[0] || imp.getElementsByTagName("PIS")[0];
+      if (pisNode) {
+        const pAliq = pisNode.getElementsByTagNameNS(NS,"PISAliq")[0] || pisNode.getElementsByTagName("PISAliq")[0];
+        const pNT   = pisNode.getElementsByTagNameNS(NS,"PISNT")[0]   || pisNode.getElementsByTagName("PISNT")[0];
+        const pOutr = pisNode.getElementsByTagNameNS(NS,"PISOutr")[0] || pisNode.getElementsByTagName("PISOutr")[0];
+        const pQt   = pisNode.getElementsByTagNameNS(NS,"PISQtde")[0] || pisNode.getElementsByTagName("PISQtde")[0];
+        if (pAliq) {
+          const gpa=(...n)=>gv(pAliq,...n);
+          L("Q02",gpa("CST"),fvt(gpa("vBC")),fvt(gpa("pPIS"),4),fvt(gpa("vPIS")));
+        } else if (pQt) {
+          const gpq=(...n)=>gv(pQt,...n);
+          L("Q03",gpq("CST"),fvt(gpq("qBCProd"),4),fvt(gpq("vAliqProd"),4),fvt(gpq("vPIS")));
+        } else if (pNT) {
+          L("Q04",gv(pNT,"CST"));
+        } else if (pOutr) {
+          const gpo=(...n)=>gv(pOutr,...n);
+          L("Q05",gpo("CST"),fvt(gpo("vBC")),fvt(gpo("pPIS"),4),fvt(gpo("qBCProd"),4),fvt(gpo("vAliqProd"),4),fvt(gpo("vPIS")));
+        }
+      }
+
+      // COFINS
+      const cofNode = imp.getElementsByTagNameNS(NS,"COFINS")[0] || imp.getElementsByTagName("COFINS")[0];
+      if (cofNode) {
+        const cAliq = cofNode.getElementsByTagNameNS(NS,"COFINSAliq")[0] || cofNode.getElementsByTagName("COFINSAliq")[0];
+        const cNT   = cofNode.getElementsByTagNameNS(NS,"COFINSNT")[0]   || cofNode.getElementsByTagName("COFINSNT")[0];
+        const cOutr = cofNode.getElementsByTagNameNS(NS,"COFINSOutr")[0] || cofNode.getElementsByTagName("COFINSOutr")[0];
+        const cQt   = cofNode.getElementsByTagNameNS(NS,"COFINSQtde")[0] || cofNode.getElementsByTagName("COFINSQtde")[0];
+        if (cAliq) {
+          const gca=(...n)=>gv(cAliq,...n);
+          L("R02",gca("CST"),fvt(gca("vBC")),fvt(gca("pCOFINS"),4),fvt(gca("vCOFINS")));
+        } else if (cQt) {
+          const gcq=(...n)=>gv(cQt,...n);
+          L("R03",gcq("CST"),fvt(gcq("qBCProd"),4),fvt(gcq("vAliqProd"),4),fvt(gcq("vCOFINS")));
+        } else if (cNT) {
+          L("R04",gv(cNT,"CST"));
+        } else if (cOutr) {
+          const gco=(...n)=>gv(cOutr,...n);
+          L("R05",gco("CST"),fvt(gco("vBC")),fvt(gco("pCOFINS"),4),fvt(gco("qBCProd"),4),fvt(gco("vAliqProd"),4),fvt(gco("vCOFINS")));
+        }
+      }
+
+      // infAdProd
+      const infadprod = det.getElementsByTagNameNS(NS,"infAdProd")[0] || det.getElementsByTagName("infAdProd")[0];
+      if (infadprod && infadprod.textContent.trim()) L("V", infadprod.textContent.trim());
+    }
+  }
+
+  // W – Totais
+  L("W",
+    fvt(gt("vBC")),fvt(gt("vICMS")),fvt(gt("vICMSDeson")),
+    fvt(gt("vFCP")),fvt(gt("vBCST")),fvt(gt("vST")),
+    fvt(gt("vFCPST")),fvt(gt("vFCPSTRet")),
+    fvt(gt("vProd")),fvt(gt("vFrete")),fvt(gt("vSeg")),
+    fvt(gt("vDesc")),fvt(gt("vII")),fvt(gt("vIPI")),
+    fvt(gt("vIPIDevol")),
+    fvt(gt("vPIS")),fvt(gt("vCOFINS")),
+    fvt(gt("vOutro")),fvt(gt("vNF")),fvt(gt("vTotTrib")));
+
+  // W – IBS/CBS (reforma tributária)
+  const ibscbstot = total ? (total.getElementsByTagNameNS(NS,"IBSCBSTot")[0] || total.getElementsByTagName("IBSCBSTot")[0]) : null;
+  if (ibscbstot) {
+    const gibs2 = ibscbstot.getElementsByTagNameNS(NS,"gIBS")[0] || ibscbstot.getElementsByTagName("gIBS")[0];
+    const gcbs2 = ibscbstot.getElementsByTagNameNS(NS,"gCBS")[0] || ibscbstot.getElementsByTagName("gCBS")[0];
+    const vibs  = fvt(gv(gibs2,"vIBS")||"0");
+    const vcbs  = fvt(gv(gcbs2,"vCBS")||"0");
+    L("W02", vibs, vcbs);
+  }
+
+  // X – Transporte
+  if (transp) {
+    const gt2=(...n)=>gv(transp,...n);
+    L("X", gt2("modFrete"));
+    const transporta = transp.getElementsByTagNameNS(NS,"transporta")[0] || transp.getElementsByTagName("transporta")[0];
+    if (transporta) {
+      const gta=(...n)=>gv(transporta,...n);
+      const cnpjT=gta("CNPJ"),cpfT=gta("CPF");
+      if (cnpjT) L("X03",cnpjT); else if (cpfT) L("X04",cpfT);
+      L("X04a",gta("xNome"),gta("IE"),gta("xEnder"),gta("xMun"),gta("UF"));
+    }
+    const retten = transp.getElementsByTagNameNS(NS,"retTransp")[0] || transp.getElementsByTagName("retTransp")[0];
+    if (retten) {
+      const grr=(...n)=>gv(retten,...n);
+      L("X11",fvt(grr("vServ")),fvt(grr("vBCRet")),fvt(grr("pICMSRet"),4),fvt(grr("vICMSRet")),grr("CFOP"),grr("cMunFG"));
+    }
+    const veicTransp = transp.getElementsByTagNameNS(NS,"veicTransp")[0] || transp.getElementsByTagName("veicTransp")[0];
+    if (veicTransp) {
+      const gvt=(...n)=>gv(veicTransp,...n);
+      L("X18",gvt("placa"),gvt("UF"),gvt("RNTC"));
+    }
+    const reboques = Array.from(transp.getElementsByTagNameNS(NS,"reboque").length ?
+      transp.getElementsByTagNameNS(NS,"reboque") : transp.getElementsByTagName("reboque"));
+    for (const rb of reboques) {
+      const grb=(...n)=>gv(rb,...n);
+      L("X22",grb("placa"),grb("UF"),grb("RNTC"));
+    }
+    const vols = Array.from(transp.getElementsByTagNameNS(NS,"vol").length ?
+      transp.getElementsByTagNameNS(NS,"vol") : transp.getElementsByTagName("vol"));
+    for (const vol of vols) {
+      const gvol=(...n)=>gv(vol,...n);
+      L("X26",fvt(gvol("qVol"),0)||gvol("qVol"),gvol("esp"),gvol("marca"),gvol("nVol"),
+        fvt(gvol("pesoL"),3),fvt(gvol("pesoB"),3));
+      const lacres = Array.from(vol.getElementsByTagNameNS(NS,"lacres").length ?
+        vol.getElementsByTagNameNS(NS,"lacres") : vol.getElementsByTagName("lacres"));
+      for (const lc of lacres) L("X33",gv(lc,"nLacre"));
+    }
+  }
+
+  // Y – Cobrança
+  if (fat) {
+    const gf=(...n)=>gv(fat,...n);
+    L("Y02",gf("nFat"),fvt(gf("vOrig")),fvt(gf("vDesc")),fvt(gf("vLiq")));
+  }
+  if (cobr) {
+    const dups = Array.from(cobr.getElementsByTagNameNS(NS,"dup").length ?
+      cobr.getElementsByTagNameNS(NS,"dup") : cobr.getElementsByTagName("dup"));
+    for (const dup of dups) {
+      const gdup=(...n)=>gv(dup,...n);
+      L("Y07",gdup("nDup"),gdup("dVenc"),fvt(gdup("vDup")));
+    }
+  }
+
+  // Z – Informações adicionais
+  const infcpl  = infadic ? gv(infadic,"infCpl")    : "";
+  const infobs  = infadic ? gv(infadic,"infAdFisco") : "";
+  if (infcpl||infobs) L("Z",infcpl,infobs);
+
+  if (infadic) {
+    const obsFisco = Array.from(infadic.getElementsByTagNameNS(NS,"obsFisco").length ?
+      infadic.getElementsByTagNameNS(NS,"obsFisco") : infadic.getElementsByTagName("obsFisco"));
+    for (const obs of obsFisco)
+      L("Z04",obs.getAttribute("xCampo")||"",gv(obs,"xTexto"));
+    const obsCont = Array.from(infadic.getElementsByTagNameNS(NS,"obsCont").length ?
+      infadic.getElementsByTagNameNS(NS,"obsCont") : infadic.getElementsByTagName("obsCont"));
+    for (const obs of obsCont)
+      L("Z07",obs.getAttribute("xCampo")||"",gv(obs,"xTexto"));
+  }
+
+  return linhas.join("\r\n") + "\r\n";
+}
+</script>
+</body>
+</html>
